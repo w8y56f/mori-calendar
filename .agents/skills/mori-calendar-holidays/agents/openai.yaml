@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mori Calendar holidays"
+  short_description: "Maintain the Mori Calendar holidays workflow"
+  default_prompt: "Use $mori-calendar-holidays for the requested Mori Calendar holidays task."

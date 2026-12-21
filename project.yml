@@ -1,0 +1,41 @@
+name: MoriCalendar
+options:
+  developmentLanguage: zh-Hans
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
+targets:
+  MoriCalendar:
+    type: application
+    platform: macOS
+    deploymentTarget: '15.0'
+    sources: [App]
+    dependencies:
+      - package: Sparkle
+    settings:
+      PRODUCT_NAME: Mori Calendar
+      PRODUCT_BUNDLE_IDENTIFIER: com.stone.moricalendar
+      CODE_SIGN_STYLE: Manual
+      DEVELOPMENT_TEAM: KNS7MMQF3V
+      CODE_SIGN_IDENTITY: Apple Development
+      SWIFT_VERSION: '5.0'
+      MARKETING_VERSION: 1.0.0
+      CURRENT_PROJECT_VERSION: 1
+    info:
+      path: App/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleIconFile: Mori.icns
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hans
+        SUPublicEDKey: gFjTxn2oTuMegJAGgJ4IRpP6ljHdMFInahdEPfTXjo8=
+        SUFeedURL: https://raw.githubusercontent.com/w8y56f/mori-calendar/updates/appcast.xml
+        SUEnableAutomaticChecks: false
+        PublicFeed: false
+schemes:
+  MoriCalendar:
+    build:
+      targets:
+        MoriCalendar: all

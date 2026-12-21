@@ -1,0 +1,133 @@
+import Foundation
+
+struct Day: Hashable {
+  static let solar = calendar(.gregorian), lunar = calendar(.chinese)
+  static func calendar(_ id: Calendar.Identifier) -> Calendar {
+    var c = Calendar(identifier: id)
+    c.timeZone = TimeZone(identifier: "Asia/Shanghai")!
+    return c
+  }
+  static var today: Day {
+    let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: Date())
+    return Day(c.year!, c.month!, c.day!)
+  }
+  let y: Int, m: Int, d: Int
+  init(_ year: Int, _ month: Int, _ day: Int) {
+    y = year
+    m = month
+    d = day
+  }
+  init(_ date: Date) {
+    let c = Self.solar.dateComponents([.year, .month, .day], from: date)
+    self.init(c.year!, c.month!, c.day!)
+  }
+  init?(_ key: String) {
+    let a = key.split(separator: "-").compactMap { Int($0) }
+    guard a.count == 3, (1800...2150).contains(a[0]), (1...12).contains(a[1]),
+      (1...31).contains(a[2])
+    else { return nil }
+    self.init(a[0], a[1], a[2])
+    guard self.key == key, Day(date) == self else { return nil }
+  }
+  var date: Date { Self.solar.date(from: DateComponents(year: y, month: m, day: d, hour: 12))! }
+  var md: String { String(format: "%02d-%02d", m, d) }
+  var key: String { "\(y)-\(md)" }
+  var allowed: Bool { (1900...2049).contains(y) }
+  var weekday: Int { Self.solar.component(.weekday, from: date) - 1 }
+  static let weeks = Array("日一二三四五六")
+  var week: String { "星期" + String(Self.weeks[weekday]) }
+  func add(_ count: Int, _ unit: Calendar.Component = .day) -> Day {
+    Day(Self.solar.date(byAdding: unit, value: count, to: date)!)
+  }
+  func grid(sunday: Bool) -> [Day] {
+    let first = Day(y, m, 1)
+    let offset = (first.weekday + (sunday ? 0 : 6)) % 7
+    return (0..<42).map { first.add($0 - offset) }
+  }
+  func info(terms: [String: String]) -> Info {
+    let c = Self.lunar.dateComponents([.month, .day, .year], from: date)
+    let i = c.year! - 1
+    let n = c.day!
+    let month = c.month!
+    let year =
+      String(Array("甲乙丙丁戊己庚辛壬癸")[i % 10]) + String(Array("子丑寅卯辰巳午未申酉戌亥")[i % 12]) + "年【"
+      + String(Array("鼠牛虎兔龙蛇马羊猴鸡狗猪")[i % 12]) + "年】"
+    let leap = c.isLeapMonth == true
+    let lm = (leap ? "闰" : "") + String(Array("正二三四五六七八九十冬腊")[month - 1]) + "月"
+    let ld =
+      n == 10
+      ? "初十"
+      : n == 20
+        ? "二十"
+        : n == 30 ? "三十" : ["初", "十", "廿"][(n - 1) / 10] + String(Array("十一二三四五六七八九")[n % 10])
+    var traditional =
+      leap
+      ? nil
+      : [
+        101: "春节", 115: "元宵节", 202: "龙抬头", 505: "端午节", 707: "七夕", 715: "中元节", 815: "中秋节",
+        909: "重阳节", 1208: "腊八节",
+      ][month * 100 + n]
+    if month == 12 && n >= 29 && Self.lunar.component(.month, from: add(1).date) == 1 {
+      traditional = "除夕"
+    }
+    let fixed = [
+      101: "元旦", 214: "情人节", 308: "妇女节", 312: "植树节", 501: "劳动节", 504: "青年节", 601: "儿童节", 701: "建党节",
+      801: "建军节", 910: "教师节", 1001: "国庆节", 1225: "圣诞节",
+    ][m * 100 + d]
+    let names = [traditional, fixed, terms[key]].compactMap { $0 }
+    return Info(year: year, full: lm + ld, short: n == 1 ? lm : ld, names: names)
+  }
+  struct Info {
+    let year, full, short: String
+    let names: [String]
+  }
+}
+
+struct Schedule {
+  struct Entry: Decodable {
+    let name, start, end: String
+    let workdays: [String]
+  }
+  struct File: Decodable {
+    let version: Int
+    let updatedAt: String
+    let years: [String: [Entry]]
+  }
+  let file: File
+  private(set) var badges = [Day: String]()
+  enum Issue: Error { case invalid }
+  init(_ data: Data, replacing old: Schedule? = nil) throws {
+    file = try JSONDecoder().decode(File.self, from: data)
+    guard file.version > 0, Day(file.updatedAt) != nil, !file.years.isEmpty else {
+      throw Issue.invalid
+    }
+    if let old {
+      guard file.version >= old.file.version, Set(old.file.years.keys).isSubset(of: file.years.keys)
+      else { throw Issue.invalid }
+    }
+    for (year, list) in file.years {
+      let names = list.map(\.name).joined()
+      guard ["元旦", "春节", "清明", "劳动", "端午", "中秋", "国庆"].allSatisfy({ names.contains($0) }) else {
+        throw Issue.invalid
+      }
+      for h in list {
+        guard let start = Day(h.start), let end = Day(h.end),
+          String(start.y) == year || String(end.y) == year,
+          (0...15).contains(
+            Day.solar.dateComponents([.day], from: start.date, to: end.date).day ?? -1)
+        else { throw Issue.invalid }
+        var day = start
+        while true {
+          guard badges.updateValue("休", forKey: day) == nil else { throw Issue.invalid }
+          if day == end { break }
+          day = day.add(1)
+        }
+        for k in h.workdays {
+          guard let work = Day(k), abs(work.date.timeIntervalSince(start.date)) < 32 * 86400,
+            badges.updateValue("班", forKey: work) == nil
+          else { throw Issue.invalid }
+        }
+      }
+    }
+  }
+}

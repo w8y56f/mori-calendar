@@ -1,0 +1,373 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06F19AA82E9417FEC2F9E11B /* Calendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8C5591146039C23F1CFCDDB /* Calendar.swift */; };
+		0BEB03C0BA0B7053115340DE /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C02ADDB8E2DC91058AE20B3 /* Settings.swift */; };
+		1BA3D0A51E269721021604FE /* terms.json in Resources */ = {isa = PBXBuildFile; fileRef = 7AC09268C151C0C19E07F281 /* terms.json */; };
+		3F528C2BEA86FEB613F2992F /* Mori.icns in Resources */ = {isa = PBXBuildFile; fileRef = 89CFB837E7E8F9162BD7EF6D /* Mori.icns */; };
+		73254C82FB0059C4FFE28B9D /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 420D9F5EBBF2CEEB79DC7ED2 /* Main.swift */; };
+		75DEDA655AC46890EB4A86B7 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6CF8459CB89C0FB84AA5B20 /* Updates.swift */; };
+		8D7F088D460D319A8F0D2DE0 /* Panel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559ACEEFC34C09C0D51D2A58 /* Panel.swift */; };
+		C40803E7DE8E337C932CDE04 /* holidays.json in Resources */ = {isa = PBXBuildFile; fileRef = D1FDF2B027D8D16DE8B1A727 /* holidays.json */; };
+		DC5D40DA71AFAB43E9E5517E /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 7BA37F2DA954A54ED7C62953 /* Sparkle */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		2C02ADDB8E2DC91058AE20B3 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		420D9F5EBBF2CEEB79DC7ED2 /* Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Main.swift; sourceTree = "<group>"; };
+		559ACEEFC34C09C0D51D2A58 /* Panel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panel.swift; sourceTree = "<group>"; };
+		7AC09268C151C0C19E07F281 /* terms.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = terms.json; sourceTree = "<group>"; };
+		8591DFB222032E4AC7DF6139 /* MoriCalendar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoriCalendar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		89CFB837E7E8F9162BD7EF6D /* Mori.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Mori.icns; sourceTree = "<group>"; };
+		D1FDF2B027D8D16DE8B1A727 /* holidays.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = holidays.json; sourceTree = "<group>"; };
+		D6CF8459CB89C0FB84AA5B20 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		D8C5591146039C23F1CFCDDB /* Calendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Calendar.swift; sourceTree = "<group>"; };
+		E4CE8BD459DDF35F834FE017 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F085F437358E634D96B25640 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC5D40DA71AFAB43E9E5517E /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		40638F62A8E1234F2D986CB5 = {
+			isa = PBXGroup;
+			children = (
+				455264280B39A3769F033F01 /* App */,
+				6C4C0D577F6A8F4D655FD7F4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		455264280B39A3769F033F01 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D8C5591146039C23F1CFCDDB /* Calendar.swift */,
+				D1FDF2B027D8D16DE8B1A727 /* holidays.json */,
+				E4CE8BD459DDF35F834FE017 /* Info.plist */,
+				420D9F5EBBF2CEEB79DC7ED2 /* Main.swift */,
+				89CFB837E7E8F9162BD7EF6D /* Mori.icns */,
+				559ACEEFC34C09C0D51D2A58 /* Panel.swift */,
+				2C02ADDB8E2DC91058AE20B3 /* Settings.swift */,
+				7AC09268C151C0C19E07F281 /* terms.json */,
+				D6CF8459CB89C0FB84AA5B20 /* Updates.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		6C4C0D577F6A8F4D655FD7F4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8591DFB222032E4AC7DF6139 /* MoriCalendar.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F14302299CBFA23FC3C870A4 /* MoriCalendar */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 667BFC7D3196AC719ADE69B0 /* Build configuration list for PBXNativeTarget "MoriCalendar" */;
+			buildPhases = (
+				B3930442123B3B7C2A5B1AAC /* Sources */,
+				F5E974C9339146528BC29913 /* Resources */,
+				F085F437358E634D96B25640 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MoriCalendar;
+			packageProductDependencies = (
+				7BA37F2DA954A54ED7C62953 /* Sparkle */,
+			);
+			productName = MoriCalendar;
+			productReference = 8591DFB222032E4AC7DF6139 /* MoriCalendar.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F0F4F574BD291F5279631D25 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					F14302299CBFA23FC3C870A4 = {
+						DevelopmentTeam = KNS7MMQF3V;
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 2F3CCDB892BDB95F366307B3 /* Build configuration list for PBXProject "MoriCalendar" */;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 40638F62A8E1234F2D986CB5;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3131EA71712A0C027811FD48 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6C4C0D577F6A8F4D655FD7F4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F14302299CBFA23FC3C870A4 /* MoriCalendar */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F5E974C9339146528BC29913 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3F528C2BEA86FEB613F2992F /* Mori.icns in Resources */,
+				C40803E7DE8E337C932CDE04 /* holidays.json in Resources */,
+				1BA3D0A51E269721021604FE /* terms.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B3930442123B3B7C2A5B1AAC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				06F19AA82E9417FEC2F9E11B /* Calendar.swift in Sources */,
+				73254C82FB0059C4FFE28B9D /* Main.swift in Sources */,
+				8D7F088D460D319A8F0D2DE0 /* Panel.swift in Sources */,
+				0BEB03C0BA0B7053115340DE /* Settings.swift in Sources */,
+				75DEDA655AC46890EB4A86B7 /* Updates.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		75E03F28B90C0BAD4D328C01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KNS7MMQF3V;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stone.moricalendar;
+				PRODUCT_NAME = "Mori Calendar";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		7768481A8B4EFDFE152E2F90 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BF1471A85A865DF179E033BF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KNS7MMQF3V;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stone.moricalendar;
+				PRODUCT_NAME = "Mori Calendar";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E6FF95974CE2EF73EA224810 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2F3CCDB892BDB95F366307B3 /* Build configuration list for PBXProject "MoriCalendar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E6FF95974CE2EF73EA224810 /* Debug */,
+				7768481A8B4EFDFE152E2F90 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		667BFC7D3196AC719ADE69B0 /* Build configuration list for PBXNativeTarget "MoriCalendar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				75E03F28B90C0BAD4D328C01 /* Debug */,
+				BF1471A85A865DF179E033BF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3131EA71712A0C027811FD48 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7BA37F2DA954A54ED7C62953 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3131EA71712A0C027811FD48 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F0F4F574BD291F5279631D25 /* Project object */;
+}

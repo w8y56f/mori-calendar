@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mori Calendar release"
+  short_description: "Maintain the Mori Calendar release workflow"
+  default_prompt: "Use $mori-calendar-release for the requested Mori Calendar release task."
