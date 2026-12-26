@@ -2,7 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=w8y56f/mori-calendar
-test "$(gh repo view "$repo" --json visibility -q .visibility)" = PRIVATE
+test "$(gh repo view "$repo" --json visibility -q .visibility)" = PUBLIC
+test "$(plutil -extract PublicFeed raw App/Info.plist)" = true
 test -z "$(git status --porcelain)"
 test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
 v=$(xmllint --xpath 'string(//*[local-name()="shortVersionString"])' build/appcast.xml)

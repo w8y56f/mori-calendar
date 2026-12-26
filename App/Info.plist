@@ -23,7 +23,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>PublicFeed</key>
-	<false/>
+	<true/>
 	<key>SUEnableAutomaticChecks</key>
 	<false/>
 	<key>SUFeedURL</key>

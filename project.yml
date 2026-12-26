@@ -43,7 +43,7 @@ targets:
         SUPublicEDKey: gFjTxn2oTuMegJAGgJ4IRpP6ljHdMFInahdEPfTXjo8=
         SUFeedURL: https://raw.githubusercontent.com/w8y56f/mori-calendar/updates/appcast.xml
         SUEnableAutomaticChecks: false
-        PublicFeed: false
+        PublicFeed: true
 schemes:
   MoriCalendar:
     build:
