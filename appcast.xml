@@ -2,9 +2,9 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
 <channel><title>Mori Calendar</title>
 <item>
-<title>Mori Calendar 1.1.0</title>
-<sparkle:version>5</sparkle:version>
-<sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+<title>Mori Calendar 1.2.0</title>
+<sparkle:version>6</sparkle:version>
+<sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-<enclosure url="https://github.com/w8y56f/mori-calendar/releases/download/v1.1.0/MoriCalendar-1.1.0-universal.dmg" sparkle:edSignature="VpmnSk/+25fCkZh1rPYrq7WjXOrElWOOnYao/i4rB917fitu7G8Byd96XZ0XqufOCL8G+gh2ZdizFk2h0LkLDQ==" length="2280070" type="application/octet-stream"/>
+<enclosure url="https://github.com/w8y56f/mori-calendar/releases/download/v1.2.0/MoriCalendar-1.2.0-universal.dmg" sparkle:edSignature="qcsyGKAI2os6tZLZb/6gaqLNfSPPyPQUDkjEVY35oZM3XatJr3w4qxuwV0gBLTFLiJ1l/U2PvIdvBh/38SAvBA==" length="2367418" type="application/octet-stream"/>
 </item></channel></rss>
