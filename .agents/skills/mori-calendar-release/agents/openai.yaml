@@ -1,4 +1,4 @@
 interface:
-  display_name: "Mori Calendar release"
-  short_description: "Maintain the Mori Calendar release workflow"
-  default_prompt: "Use $mori-calendar-release for the requested Mori Calendar release task."
+  display_name: "Mori Calendar 打包与发布"
+  short_description: "构建并校验 Mori Calendar Universal DMG（arm64 和 x86_64），按需发布到私有 GitHub 仓库"
+  default_prompt: "使用 $mori-calendar-release 完成本次 Mori Calendar Universal 双架构打包或发布。"

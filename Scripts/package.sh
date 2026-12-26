@@ -4,16 +4,16 @@ cd "$(dirname "$0")/.."
 mkdir -p build
 swiftc App/Calendar.swift Tests/main.swift -o build/tests
 build/tests
-bash Scripts/build.sh
+bash Scripts/build.sh --universal
 app="build/DD/Build/Products/Release/Mori Calendar.app"
-codesign --verify --deep --strict "$app"
+bash Scripts/verify-universal.sh "$app"
 v=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
 b=$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 ditto "$app" "$stage/Mori Calendar.app"
 ln -s /Applications "$stage/Applications"
-dmg="MoriCalendar-$v.dmg"
+dmg="MoriCalendar-$v-universal.dmg"
 hdiutil create -ov -fs HFS+ -format UDZO -volname "Mori Calendar" -srcfolder "$stage" "build/$dmg"
 hdiutil verify "build/$dmg"
 sign=build/DD/SourcePackages/artifacts/sparkle/sparkle/bin/sign_update

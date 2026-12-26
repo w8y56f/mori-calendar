@@ -14,7 +14,9 @@
 		73254C82FB0059C4FFE28B9D /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 420D9F5EBBF2CEEB79DC7ED2 /* Main.swift */; };
 		75DEDA655AC46890EB4A86B7 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6CF8459CB89C0FB84AA5B20 /* Updates.swift */; };
 		8D7F088D460D319A8F0D2DE0 /* Panel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559ACEEFC34C09C0D51D2A58 /* Panel.swift */; };
+		A5BAF25C3AF44685559B4CC8 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 3D7DAA6D53CE332FA17AADF7 /* KeyboardShortcuts */; };
 		C40803E7DE8E337C932CDE04 /* holidays.json in Resources */ = {isa = PBXBuildFile; fileRef = D1FDF2B027D8D16DE8B1A727 /* holidays.json */; };
+		DBCA9B428351239D849CE88B /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6521E4A97F737C1F15D1AEBD /* Appearance.swift */; };
 		DC5D40DA71AFAB43E9E5517E /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 7BA37F2DA954A54ED7C62953 /* Sparkle */; };
 /* End PBXBuildFile section */
 
@@ -22,6 +24,7 @@
 		2C02ADDB8E2DC91058AE20B3 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		420D9F5EBBF2CEEB79DC7ED2 /* Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Main.swift; sourceTree = "<group>"; };
 		559ACEEFC34C09C0D51D2A58 /* Panel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panel.swift; sourceTree = "<group>"; };
+		6521E4A97F737C1F15D1AEBD /* Appearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Appearance.swift; sourceTree = "<group>"; };
 		7AC09268C151C0C19E07F281 /* terms.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = terms.json; sourceTree = "<group>"; };
 		8591DFB222032E4AC7DF6139 /* MoriCalendar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoriCalendar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		89CFB837E7E8F9162BD7EF6D /* Mori.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Mori.icns; sourceTree = "<group>"; };
@@ -37,6 +40,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DC5D40DA71AFAB43E9E5517E /* Sparkle in Frameworks */,
+				A5BAF25C3AF44685559B4CC8 /* KeyboardShortcuts in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -54,6 +58,7 @@
 		455264280B39A3769F033F01 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				6521E4A97F737C1F15D1AEBD /* Appearance.swift */,
 				D8C5591146039C23F1CFCDDB /* Calendar.swift */,
 				D1FDF2B027D8D16DE8B1A727 /* holidays.json */,
 				E4CE8BD459DDF35F834FE017 /* Info.plist */,
@@ -85,6 +90,7 @@
 				B3930442123B3B7C2A5B1AAC /* Sources */,
 				F5E974C9339146528BC29913 /* Resources */,
 				F085F437358E634D96B25640 /* Frameworks */,
+				924929D554EF48FC4808DD7F /* Record Git revision */,
 			);
 			buildRules = (
 			);
@@ -93,6 +99,7 @@
 			name = MoriCalendar;
 			packageProductDependencies = (
 				7BA37F2DA954A54ED7C62953 /* Sparkle */,
+				3D7DAA6D53CE332FA17AADF7 /* KeyboardShortcuts */,
 			);
 			productName = MoriCalendar;
 			productReference = 8591DFB222032E4AC7DF6139 /* MoriCalendar.app */;
@@ -123,6 +130,7 @@
 			mainGroup = 40638F62A8E1234F2D986CB5;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				546CD24DA49FE9E6C936A9FD /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 				3131EA71712A0C027811FD48 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -148,11 +156,35 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		924929D554EF48FC4808DD7F /* Record Git revision */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Record Git revision";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/revision.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$SRCROOT/Scripts/revision.sh\"";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		B3930442123B3B7C2A5B1AAC /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DBCA9B428351239D849CE88B /* Appearance.swift in Sources */,
 				06F19AA82E9417FEC2F9E11B /* Calendar.swift in Sources */,
 				73254C82FB0059C4FFE28B9D /* Main.swift in Sources */,
 				8D7F088D460D319A8F0D2DE0 /* Panel.swift in Sources */,
@@ -171,7 +203,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = KNS7MMQF3V;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -179,7 +211,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stone.moricalendar;
 				PRODUCT_NAME = "Mori Calendar";
 				SDKROOT = macosx;
@@ -249,7 +281,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = KNS7MMQF3V;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -257,7 +289,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stone.moricalendar;
 				PRODUCT_NAME = "Mori Calendar";
 				SDKROOT = macosx;
@@ -359,9 +391,22 @@
 				version = 2.10.1;
 			};
 		};
+		546CD24DA49FE9E6C936A9FD /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
+			requirement = {
+				kind = exactVersion;
+				version = 3.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		3D7DAA6D53CE332FA17AADF7 /* KeyboardShortcuts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 546CD24DA49FE9E6C936A9FD /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
+			productName = KeyboardShortcuts;
+		};
 		7BA37F2DA954A54ED7C62953 /* Sparkle */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 3131EA71712A0C027811FD48 /* XCRemoteSwiftPackageReference "Sparkle" */;

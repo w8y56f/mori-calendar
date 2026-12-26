@@ -75,10 +75,11 @@ struct Day: Hashable {
       801: "建军节", 910: "教师节", 1001: "国庆节", 1225: "圣诞节",
     ][m * 100 + d]
     let names = [traditional, fixed, terms[key]].compactMap { $0 }
-    return Info(year: year, full: lm + ld, short: n == 1 ? lm : ld, names: names)
+    let numeric = (leap ? "闰" : "") + "\(month).\(n)"
+    return Info(year: year, full: lm + ld, short: n == 1 ? lm : ld, numeric: numeric, names: names)
   }
   struct Info {
-    let year, full, short: String
+    let year, full, short, numeric: String
     let names: [String]
   }
 }
@@ -92,6 +93,23 @@ struct Schedule {
     let version: Int
     let updatedAt: String
     let years: [String: [Entry]]
+
+    var yearSummary: String {
+      let sorted = years.keys.compactMap { Int($0) }.sorted()
+      guard var start = sorted.first else { return "" }
+      var end = start
+      var ranges: [String] = []
+      func label() -> String { start == end ? String(start) : "\(start)–\(end)" }
+      for year in sorted.dropFirst() {
+        if year != end + 1 {
+          ranges.append(label())
+          start = year
+        }
+        end = year
+      }
+      ranges.append(label())
+      return ranges.joined(separator: "、")
+    }
   }
   let file: File
   private(set) var badges = [Day: String]()
@@ -129,5 +147,79 @@ struct Schedule {
         }
       }
     }
+  }
+}
+
+// Traditional wheels emit discrete ticks. Limit a continuous gesture to one month.
+struct MonthScroll {
+  private var distance = 0.0
+  private var consumed = false
+  private var last = -Double.infinity
+  mutating func step(
+    delta: Double, horizontal: Double, precise: Bool, began: Bool, momentum: Bool, time: Double,
+    reversed: Bool
+  ) -> Int {
+    guard !momentum else { return 0 }
+    if began || time - last > 0.24 {
+      consumed = false
+      distance = 0
+    }
+    last = time
+    guard abs(delta) > abs(horizontal) else { return 0 }
+    if precise {
+      guard !consumed else { return 0 }
+      if distance * delta < 0 { distance = 0 }
+      distance += delta
+      guard abs(distance) >= 28 else { return 0 }
+      consumed = true
+    }
+    return (delta < 0) != reversed ? 1 : -1
+  }
+}
+
+/// 按 2025 年起的法定日期推算，周末重合的假日顺延到空闲工作日。
+struct EstimatedHolidays {
+  private let terms: [String: String]
+  private var cache: [Int: Set<Day>] = [:]
+
+  init(terms: [String: String]) { self.terms = terms }
+
+  mutating func badge(for day: Day, schedule: Schedule) -> String? {
+    guard day.y >= 2025, schedule.file.years[String(day.y)] != nil else { return nil }
+    if cache[day.y] == nil { cache[day.y] = holidays(in: day.y) }
+    return cache[day.y]?.contains(day) == true ? "休" : nil
+  }
+
+  private func holidays(in year: Int) -> Set<Day> {
+    var dates: Set<Day> = [
+      Day(year, 1, 1), Day(year, 5, 1), Day(year, 5, 2),
+      Day(year, 10, 1), Day(year, 10, 2), Day(year, 10, 3),
+    ]
+    var day = Day(year, 1, 1)
+    while day.y == year {
+      let lunar = Day.lunar.dateComponents([.month, .day, .isLeapMonth], from: day.date)
+      if lunar.isLeapMonth != true {
+        switch (lunar.month, lunar.day) {
+        case (1, 1): dates.formUnion((-1...2).map { day.add($0) })
+        case (5, 5), (8, 15): dates.insert(day)
+        default: break
+        }
+      }
+      if terms[day.key] == "清明" { dates.insert(day) }
+      day = day.add(1)
+    }
+    return Self.addingWeekdayRest(to: dates)
+  }
+
+  static func addingWeekdayRest(to dates: Set<Day>) -> Set<Day> {
+    var result = dates
+    for day in dates where day.weekday == 0 || day.weekday == 6 {
+      var next = day.add(1)
+      while next.weekday == 0 || next.weekday == 6 || result.contains(next) {
+        next = next.add(1)
+      }
+      result.insert(next)
+    }
+    return result
   }
 }
