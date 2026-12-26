@@ -58,7 +58,7 @@ struct TooltipPreferences: Equatable {
   }
   weak var calendar: NSWindow?
   private var pending: Task<Void, Never>?
-  enum Control { case adjustment, close, numeric, floating, menu }
+  enum Control { case adjustment, holidays, close, numeric, floating, menu }
   private enum Target: Equatable { case date(Day), button(Control) }
   private var hovered: Target?
   private var quickUntil = ContinuousClock.now
@@ -194,6 +194,7 @@ struct TooltipPreferences: Equatable {
   }
 
   @Published var hoveredControl: DateTooltip.Control?
+  @Published var showingHolidays = false
   @Published var choosingYear = false {
     didSet {
       if choosingYear {
@@ -290,6 +291,13 @@ struct Panel: View {
           ForEach(day.grid(sunday: sunday), id: \.self) { item in cell(item) }
         }.padding(7).background(.white)
       }.frame(width: 385)
+        .allowsHitTesting(!state.showingHolidays)
+        .accessibilityHidden(state.showingHolidays)
+        .overlay {
+          if state.showingHolidays {
+            HolidayGuideView(theme: themeColor)
+          }
+        }
       VStack(spacing: 0) {
         TimelineView(.everyMinute) { ctx in
           Text(
@@ -321,7 +329,7 @@ struct Panel: View {
           }
         }.animation(.easeInOut(duration: 0.15), value: state.feedback)
         VStack(spacing: 0) {
-          HStack(spacing: 0) {
+          HStack(spacing: 4) {
             let hint = showAdjustedHolidays ? "关闭调休安排" : "开启调休安排"
             Button {
               showAdjustedHolidays.toggle()
@@ -333,7 +341,15 @@ struct Panel: View {
                 .frame(width: 20, height: 20)
                 .frame(width: 30, height: 30).contentShape(Rectangle())
             }.buttonStyle(.plain).sidebarHint(.adjustment, hint, state)
-            Spacer().frame(width: 38)
+            let guideHint = state.showingHolidays ? "返回日历" : "查看中国假期"
+            Button {
+              hover = nil
+              state.tooltip.reset()
+              state.showingHolidays.toggle()
+            } label: {
+              footerIcon(state.showingHolidays ? Self.activeGuideIcon : Self.guideIcon)
+            }.buttonStyle(.plain).accessibilityLabel(guideHint)
+              .sidebarHint(.holidays, guideHint, state)
             Button(action: dismiss) {
               footerIcon(Self.closeIcon)
             }.buttonStyle(.plain).sidebarHint(.close, "收起日历", state)
@@ -393,6 +409,8 @@ struct Panel: View {
   private static let floatingIcon = tintedSymbol("macwindow.on.rectangle", color: .white)
   private static let activeFloatingIcon = tintedSymbol(
     "macwindow.on.rectangle", color: .systemYellow)
+  private static let guideIcon = tintedSymbol("calendar.badge.clock", color: .white)
+  private static let activeGuideIcon = tintedSymbol("calendar.badge.clock", color: .systemYellow)
   private static let closeIcon = tintedSymbol("xmark.circle", color: .white)
   private static let gearIcon = tintedSymbol("gearshape", color: .white)
 
@@ -621,5 +639,94 @@ private extension View {
         state.tooltip.buttonHover(control, inside: active, text: text)
       }
       .accessibilityLabel(text)
+  }
+}
+
+private struct HolidayGuideView: View {
+  private enum Tab: String, CaseIterable {
+    case statutory = "法定假日", solar = "公历节日", lunar = "农历节日", terms = "二十四节气"
+  }
+
+  let theme: Color
+  @State private var tab = Tab.statutory
+
+  private var rows: [(String, String)] {
+    switch tab {
+    case .statutory: HolidayGuide.statutory.map { ($0.0, "\($0.1) 天") }
+    case .solar: HolidayGuide.solarRows
+    case .lunar: HolidayGuide.lunarRows
+    case .terms: HolidayGuide.termRows
+    }
+  }
+
+  private var valueHeader: String {
+    switch tab {
+    case .statutory: "法定天数"
+    case .solar: "公历日期"
+    case .lunar: "农历日期"
+    case .terms: "节气"
+    }
+  }
+
+  private func badge(_ count: Int) -> some View {
+    Text("本日历已收录 \(count) 项")
+      .font(.system(size: 11, weight: .medium))
+      .foregroundStyle(theme.mix(with: .black, by: 0.55))
+      .padding(.horizontal, 7).padding(.vertical, 2)
+      .background(theme.opacity(0.1), in: Capsule())
+      .fixedSize()
+  }
+
+  private func row(_ name: String, _ value: String, count: Int? = nil) -> some View {
+    HStack(spacing: 8) {
+      if tab == .terms {
+        Text(name).frame(width: 48, alignment: .leading)
+        Text(value).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+        if let count { badge(count) }
+      } else {
+        Text(name)
+        Spacer()
+        if let count { badge(count) }
+        Text(value).monospacedDigit()
+      }
+    }.padding(.horizontal, 18).frame(height: 30)
+  }
+
+  var body: some View {
+    let items = rows
+    let count: Int? = switch tab {
+    case .statutory: nil
+    case .solar, .lunar: items.count
+    case .terms: HolidayGuide.termCount
+    }
+    VStack(spacing: 0) {
+      HStack(spacing: 0) {
+        ForEach(Tab.allCases, id: \.self) { item in
+          Button {
+            tab = item
+          } label: {
+            Text(item.rawValue)
+              .fontWeight(tab == item ? .semibold : .regular)
+              .frame(maxWidth: .infinity).frame(height: 40)
+              .overlay(alignment: .bottom) {
+                if tab == item { Capsule().fill(theme).frame(width: 54, height: 3) }
+              }.contentShape(Rectangle())
+          }.buttonStyle(.plain).accessibilityAddTraits(tab == item ? .isSelected : [])
+        }
+      }.background(Color(white: 0.93))
+      row(tab == .terms ? "季节" : "节日", valueHeader, count: count)
+        .fontWeight(.semibold).background(theme.opacity(0.12))
+      ScrollView {
+        VStack(spacing: 0) {
+          ForEach(items.indices, id: \.self) { index in
+            row(items[index].0, items[index].1)
+              .background(index.isMultiple(of: 2) ? Color.white : Color(white: 0.97))
+          }
+          if tab == .statutory {
+            row("合计", "\(HolidayGuide.total) 天").bold().background(theme.opacity(0.12))
+          }
+        }
+      }.id(tab)
+    }.font(.system(size: 13)).foregroundStyle(.primary).background(.white)
   }
 }

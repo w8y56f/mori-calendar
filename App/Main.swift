@@ -131,7 +131,8 @@ final class CalendarPanel: NSPanel {
     ]) { [self] event in
       guard pop.isVisible, !confirmingQuit else { return event }
       if event.type == .scrollWheel {
-        guard event.window === pop, !state.choosingYear, defaults.bool(forKey: "scrollMonths")
+        guard event.window === pop, !state.choosingYear, !state.showingHolidays,
+          defaults.bool(forKey: "scrollMonths")
         else {
           scroll = MonthScroll()
           return event
@@ -169,11 +170,18 @@ final class CalendarPanel: NSPanel {
         }
       }
       if pop.isKeyWindow && event.keyCode == 53 {
-        if state.choosingYear { state.choosingYear = false } else { dismissCalendar() }
+        if state.showingHolidays {
+          state.showingHolidays = false
+        } else if state.choosingYear {
+          state.choosingYear = false
+        } else {
+          dismissCalendar()
+        }
         return nil
       }
       if pop.isKeyWindow && event.keyCode == 49 {
         state.choosingYear = false
+        if state.showingHolidays { return event }
         state.day = state.today
         return nil
       }
@@ -218,6 +226,7 @@ final class CalendarPanel: NSPanel {
     pop.orderOut(nil)
     state.floating = false
     state.choosingYear = false
+    state.showingHolidays = false
     scroll = MonthScroll()
     applyMode()
   }

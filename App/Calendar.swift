@@ -44,6 +44,17 @@ struct Day: Hashable {
     let offset = (first.weekday + (sunday ? 0 : 6)) % 7
     return (0..<42).map { first.add($0 - offset) }
   }
+  static func lunarLabels(_ month: Int, _ n: Int) -> (String, String) {
+    let lm = String(Array("正二三四五六七八九十冬腊")[month - 1]) + "月"
+    let ld =
+      n == 10
+      ? "初十"
+      : n == 20
+        ? "二十"
+        : n == 30 ? "三十" : ["初", "十", "廿"][(n - 1) / 10] + String(Array("十一二三四五六七八九")[n % 10])
+    return (lm, ld)
+  }
+
   func info(terms: [String: String]) -> Info {
     let c = Self.lunar.dateComponents([.month, .day, .year], from: date)
     let i = c.year! - 1
@@ -53,27 +64,13 @@ struct Day: Hashable {
       String(Array("甲乙丙丁戊己庚辛壬癸")[i % 10]) + String(Array("子丑寅卯辰巳午未申酉戌亥")[i % 12]) + "年【"
       + String(Array("鼠牛虎兔龙蛇马羊猴鸡狗猪")[i % 12]) + "年】"
     let leap = c.isLeapMonth == true
-    let lm = (leap ? "闰" : "") + String(Array("正二三四五六七八九十冬腊")[month - 1]) + "月"
-    let ld =
-      n == 10
-      ? "初十"
-      : n == 20
-        ? "二十"
-        : n == 30 ? "三十" : ["初", "十", "廿"][(n - 1) / 10] + String(Array("十一二三四五六七八九")[n % 10])
-    var traditional =
-      leap
-      ? nil
-      : [
-        101: "春节", 115: "元宵节", 202: "龙抬头", 505: "端午节", 707: "七夕", 715: "中元节", 815: "中秋节",
-        909: "重阳节", 1208: "腊八节",
-      ][month * 100 + n]
+    let (monthName, ld) = Self.lunarLabels(month, n)
+    let lm = (leap ? "闰" : "") + monthName
+    var traditional = leap ? nil : HolidayGuide.lunar[month * 100 + n]
     if month == 12 && n >= 29 && Self.lunar.component(.month, from: add(1).date) == 1 {
-      traditional = "除夕"
+      traditional = HolidayGuide.eve
     }
-    let fixed = [
-      101: "元旦", 214: "情人节", 308: "妇女节", 312: "植树节", 501: "劳动节", 504: "青年节", 601: "儿童节", 701: "建党节",
-      801: "建军节", 910: "教师节", 1001: "国庆节", 1225: "圣诞节",
-    ][m * 100 + d]
+    let fixed = HolidayGuide.solar[m * 100 + d]
     let names = [traditional, fixed, terms[key]].compactMap { $0 }
     let numeric = (leap ? "闰" : "") + "\(month).\(n)"
     return Info(year: year, full: lm + ld, short: n == 1 ? lm : ld, numeric: numeric, names: names)
@@ -186,6 +183,7 @@ struct EstimatedHolidays {
 
   mutating func badge(for day: Day, schedule: Schedule) -> String? {
     guard day.y >= 2025, schedule.file.years[String(day.y)] != nil else { return nil }
+    guard (1...5).contains(day.weekday) else { return nil }
     if cache[day.y] == nil { cache[day.y] = holidays(in: day.y) }
     return cache[day.y]?.contains(day) == true ? "休" : nil
   }
@@ -222,4 +220,35 @@ struct EstimatedHolidays {
     }
     return result
   }
+}
+
+enum HolidayGuide {
+  static let statutory = [
+    ("元旦", 1), ("春节", 4), ("清明节", 1), ("劳动节", 2), ("端午节", 1), ("中秋节", 1), ("国庆节", 3),
+  ]
+  static let total = statutory.reduce(0) { $0 + $1.1 }
+  static let solar = [
+    101: "元旦", 214: "情人节", 308: "妇女节", 312: "植树节", 501: "劳动节", 504: "青年节", 601: "儿童节", 701: "建党节",
+    801: "建军节", 910: "教师节", 1001: "国庆节", 1225: "圣诞节",
+  ]
+  static let lunar = [
+    101: "春节", 115: "元宵节", 202: "龙抬头", 505: "端午节", 707: "七夕", 715: "中元节", 815: "中秋节",
+    909: "重阳节", 1208: "腊八节",
+  ]
+  static let eve = "除夕"
+  static let solarRows = solar.sorted { $0.key < $1.key }.map { key, name in
+    (name, "\(key / 100) 月 \(key % 100) 日")
+  }
+  static let lunarRows = lunar.sorted { $0.key < $1.key }.map { key, name in
+    let (month, day) = Day.lunarLabels(key / 100, key % 100)
+    return (name, month + day)
+  } + [(eve, "腊月廿九或三十")]
+
+  static let termRows = [
+    ("春", "立春、雨水、惊蛰、春分、清明、谷雨"),
+    ("夏", "立夏、小满、芒种、夏至、小暑、大暑"),
+    ("秋", "立秋、处暑、白露、秋分、寒露、霜降"),
+    ("冬", "立冬、小雪、大雪、冬至、小寒、大寒"),
+  ]
+  static let termCount = termRows.reduce(0) { $0 + $1.1.split(separator: "、").count }
 }

@@ -57,13 +57,14 @@ print("滚轮与触控板测试通过")
 
 var estimated = EstimatedHolidays(terms: terms)
 for (year, ranges) in [
-  2026: [(1, 1, 1), (2, 16, 4), (4, 5, 2), (5, 1, 2), (5, 4, 1), (6, 19, 1), (9, 25, 1), (10, 1, 3), (10, 5, 1)],
-  2027: [(1, 1, 1), (2, 5, 6), (4, 5, 1), (5, 1, 4), (6, 9, 1), (9, 15, 1), (10, 1, 5)],
+  2026: [(1, 1, 1), (2, 16, 4), (4, 6, 1), (5, 1, 1), (5, 4, 1), (6, 19, 1), (9, 25, 1), (10, 1, 2), (10, 5, 1)],
+  2027: [(1, 1, 1), (2, 5, 1), (2, 8, 3), (4, 5, 1), (5, 3, 2), (6, 9, 1), (9, 15, 1), (10, 1, 1), (10, 4, 2)],
 ] {
   var expected = Set<Day>()
   for (month, start, count) in ranges {
     for offset in 0..<count { expected.insert(Day(year, month, start + offset)) }
   }
+  precondition(expected.count == 13)
   var date = Day(year, 1, 1)
   while date.y == year {
     let badge = estimated.badge(for: date, schedule: schedule)
@@ -89,3 +90,22 @@ for (years, expected) in [
   precondition(file.yearSummary == expected)
 }
 print("节假日年份区间显示测试通过")
+
+precondition(HolidayGuide.statutory.map { $0.1 } == [1, 4, 1, 2, 1, 1, 3])
+precondition(HolidayGuide.total == 13)
+precondition(HolidayGuide.solarRows.count == 12 && HolidayGuide.solarRows[0] == ("元旦", "1 月 1 日"))
+precondition(HolidayGuide.lunarRows.count == 10 && HolidayGuide.lunarRows[0] == ("春节", "正月初一"))
+precondition(HolidayGuide.lunarRows[9] == ("除夕", "腊月廿九或三十"))
+precondition(HolidayGuide.termRows.map { $0.0 } == ["春", "夏", "秋", "冬"])
+let seasonalTerms = HolidayGuide.termRows.flatMap { row -> [String] in
+  let names = row.1.components(separatedBy: "、")
+  precondition(names.count == 6 && names.first == "立" + row.0)
+  return names
+}
+precondition(HolidayGuide.termCount == 24 && Set(seasonalTerms).count == HolidayGuide.termCount)
+for year in 1900...2049 {
+  let dates = terms.keys.filter { $0.hasPrefix("\(year)-") }.sorted()
+  let names = dates.compactMap { terms[$0] }
+  precondition(Array(names.dropFirst(2) + names.prefix(2)) == seasonalTerms)
+}
+print("中国假期速查测试通过")
