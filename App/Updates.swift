@@ -76,6 +76,7 @@ enum GitHub {
             at: cache.deletingLastPathComponent(), withIntermediateDirectories: true)
           try data.write(to: cache, options: .atomic)
           schedule = next
+          WidgetSync.publish(next)
           message = "节假日数据已更新"
         } else {
           message = "已是最新数据"

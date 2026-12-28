@@ -240,3 +240,24 @@ precondition(sameDate.info(terms: terms, visibility: upgraded).names == ["建党
 precondition(FestivalVisibility(rawValue: upgraded.rawValue) == upgraded)
 precondition(Day(2025, 1, 22).info(terms: terms).names == ["北方小年"])
 precondition(Day(2025, 1, 23).info(terms: terms).names == ["南方小年"])
+
+do {
+  let calendar = Day.solar
+  func clock(_ hour: Int, _ minute: Int, _ second: Int, _ use24: Bool, _ seconds: Bool, _ period: Bool) -> String {
+    let date = calendar.date(from: DateComponents(year: 2026, month: 12, day: 28,
+                                                  hour: hour, minute: minute, second: second))!
+    return CalendarClockFormat(use24: use24, seconds: seconds, showPeriod: period)
+      .text(at: date, calendar: calendar)
+  }
+  precondition(clock(17, 29, 36, true, false, false) == "17:29")
+  precondition(clock(17, 29, 36, true, true, true) == "17:29:36")
+  precondition(clock(17, 29, 36, false, false, false) == "05:29")
+  precondition(clock(17, 29, 36, false, true, false) == "05:29:36")
+  precondition(clock(17, 29, 36, false, false, true) == "下午 5:29")
+  precondition(clock(17, 29, 36, false, true, true) == "下午 5:29:36")
+  precondition(clock(11, 59, 59, false, true, true) == "上午 11:59:59")
+  precondition(clock(12, 0, 0, false, true, true) == "下午 12:00:00")
+  precondition(clock(23, 59, 59, false, true, true) == "下午 11:59:59")
+  precondition(clock(0, 0, 0, false, true, true) == "上午 12:00:00")
+  print("日历时钟格式及正午、午夜测试通过")
+}

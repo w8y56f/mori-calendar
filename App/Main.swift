@@ -103,6 +103,7 @@ final class CalendarPanel: NSPanel {
     NSApp.appearance = NSAppearance(named: .aqua)
     defaults.register(defaults: options)
     defaults.register(defaults: ["automatic": true, "hidden": true, "scrollMonths": true, "reverseMonths": false])
+    WidgetStore.migrate(from: defaults)
     StatusDisplayPreferences.migrate(in: defaults)
     if let previous = defaults.object(forKey: "key") as? Int {
       if previous != 35, KeyboardShortcuts.getShortcut(for: .toggleCalendar) == nil {
@@ -190,6 +191,14 @@ final class CalendarPanel: NSPanel {
     NotificationCenter.default.addObserver(
       self, selector: #selector(configure), name: UserDefaults.didChangeNotification,
       object: defaults)
+    NotificationCenter.default.addObserver(
+      forName: UserDefaults.didChangeNotification, object: WidgetStore.defaults, queue: .main
+    ) { [weak self] _ in
+      Task { @MainActor in
+        guard let self else { return }
+        WidgetSync.publish(self.updates.schedule)
+      }
+    }
     NSWorkspace.shared.notificationCenter.addObserver(
       self, selector: #selector(tick), name: NSWorkspace.didWakeNotification, object: nil)
     NotificationCenter.default.addObserver(
@@ -240,6 +249,7 @@ final class CalendarPanel: NSPanel {
     pop.invalidateShadow()
   }
   @objc func configure() {
+    WidgetSync.publish(updates.schedule)
     applyMode()
     let seconds = defaults.bool(forKey: "seconds") && defaults.bool(forKey: "time")
     if seconds != enabledSeconds {
@@ -314,6 +324,18 @@ final class CalendarPanel: NSPanel {
     status.button?.title = parts.joined(separator: " ")
     if !updates.busy { updates.refresh() }
   }
+  func application(_ application: NSApplication, open urls: [URL]) {
+    guard let url = urls.first, url.scheme == WidgetStore.scheme else { return }
+    if url.host == "settings" { showSettings(); return }
+    guard url.host == "calendar" || url.host == "holidays" else { return }
+    if !pop.isVisible { toggle() }
+    state.choosingYear = false
+    if let day = Day(url.lastPathComponent), day.allowed { state.day = day }
+    state.showingHolidays = url.host == "holidays"
+    NSApp.activate()
+    pop.makeKeyAndOrderFront(nil)
+  }
+
   @objc func toggle() {
     guard !confirmingQuit else { return }
     if pop.isVisible {

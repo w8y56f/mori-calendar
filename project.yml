@@ -8,12 +8,19 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.1
+settings:
+  MARKETING_VERSION: 1.7.0
+  CURRENT_PROJECT_VERSION: 8
 targets:
   MoriCalendar:
     type: application
     platform: macOS
     deploymentTarget: '15.0'
-    sources: [App]
+    sources: [App, Shared]
+    entitlements:
+      path: App/Mori.entitlements
+      properties:
+        com.apple.security.application-groups: [KNS7MMQF3V.com.stone.moricalendar]
     postBuildScripts:
       - name: Record Git revision
         script: /bin/sh "$SRCROOT/Scripts/revision.sh"
@@ -21,6 +28,8 @@ targets:
         outputFiles:
           - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/revision.txt"
     dependencies:
+      - target: MoriWidget
+        embed: true
       - package: Sparkle
       - package: KeyboardShortcuts
     settings:
@@ -30,11 +39,11 @@ targets:
       DEVELOPMENT_TEAM: KNS7MMQF3V
       CODE_SIGN_IDENTITY: Apple Development
       SWIFT_VERSION: '5.0'
-      MARKETING_VERSION: 1.5.0
-      CURRENT_PROJECT_VERSION: 7
     info:
       path: App/Info.plist
       properties:
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [moricalendar]
         LSUIElement: true
         CFBundleIconFile: Mori.icns
         CFBundleShortVersionString: $(MARKETING_VERSION)
@@ -44,6 +53,31 @@ targets:
         SUFeedURL: https://raw.githubusercontent.com/w8y56f/mori-calendar/updates/appcast.xml
         SUEnableAutomaticChecks: false
         PublicFeed: true
+  MoriWidget:
+    type: app-extension
+    platform: macOS
+    deploymentTarget: '15.0'
+    sources: [Widget, Shared, App/Calendar.swift, App/terms.json, App/holidays.json]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.stone.moricalendar.widget
+      CODE_SIGN_STYLE: Manual
+      DEVELOPMENT_TEAM: KNS7MMQF3V
+      CODE_SIGN_IDENTITY: Apple Development
+      SWIFT_VERSION: '5.0'
+      SKIP_INSTALL: YES
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: [KNS7MMQF3V.com.stone.moricalendar]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Mori Calendar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 schemes:
   MoriCalendar:
     build:

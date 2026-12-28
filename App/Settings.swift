@@ -10,8 +10,8 @@ struct SettingsView: View {
   @AppStorage("scrollMonths") var scrollMonths = true
   @AppStorage("reverseMonths") var reverseMonths = false
   @AppStorage("keepVisible") var keepVisible = false
-  @AppStorage("showAdjustedHolidays") private var showAdjustedHolidays = true
-  @AppStorage("numericCalendar") private var numericCalendar = false
+  @AppStorage(WidgetStore.showAdjustedHolidays, store: WidgetStore.defaults) private var showAdjustedHolidays = true
+  @AppStorage(WidgetStore.numericCalendar, store: WidgetStore.defaults) private var numericCalendar = false
   @AppStorage("hidden") var hidden = true
   @AppStorage("automatic") var automatic = true
   @AppStorage(CalendarSize.preferenceKey) var calendarSize = CalendarSize.medium
@@ -23,6 +23,9 @@ struct SettingsView: View {
   @AppStorage("lunar") var showLunar = false
   @AppStorage("weekday") var showWeekday = true
   @AppStorage("military") var military = true
+  @AppStorage(CalendarClockFormat.hourKey) private var clock24 = true
+  @AppStorage(CalendarClockFormat.secondsKey) private var clockSeconds = false
+  @AppStorage(CalendarClockFormat.periodKey) private var clockPeriod = false
   @State var login = SMAppService.mainApp.status == .enabled
   @State var error = ""
   @State var tab = 0
@@ -33,14 +36,14 @@ struct SettingsView: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 6) {
-        ForEach(0..<5) { i in
+        ForEach(0..<6) { i in
           Button {
             tab = i
           } label: {
             VStack(spacing: 4) {
-              Image(systemName: ["gearshape", "paintpalette", "menubar.rectangle", "calendar.badge.checkmark", "info.circle"][i]).font(
+              Image(systemName: ["gearshape", "paintpalette", "menubar.rectangle", "calendar.badge.checkmark", "rectangle.grid.2x2", "info.circle"][i]).font(
                 .system(size: 21))
-              Text(["通用", "样式", "状态栏", "节日显示", "关于"][i]).font(.system(size: 12))
+              Text(["通用", "样式", "状态栏", "节日显示", "Widget", "关于"][i]).font(.system(size: 12))
             }
             .frame(width: 68, height: 54)
             .foregroundStyle(tab == i ? Color.blue : Color.secondary)
@@ -63,14 +66,15 @@ struct SettingsView: View {
       Divider()
       Group {
         switch tab {
-        case 0: general
+        case 0: ScrollView { general.frame(maxWidth: .infinity) }
         case 1: AppearanceSettings()
         case 2: bar
         case 3: FestivalSettings()
+        case 4: widgetGuide
         default: about
         }
       }.frame(maxWidth: .infinity, maxHeight: .infinity)
-    }.frame(width: tab == 3 ? 580 : 520, height: tab == 0 || tab == 3 ? 665 : 420).background(Color(white: 0.96))
+    }.frame(width: tab == 3 ? 580 : 520, height: tab == 0 ? min(770, (NSScreen.main?.visibleFrame.height ?? 820) - 50) : tab == 3 ? 665 : tab == 4 ? 490 : 420).background(Color(white: 0.96))
       .preferredColorScheme(.light)
   }
   func setLogin(_ value: Bool) {
@@ -84,6 +88,29 @@ struct SettingsView: View {
     } catch { self.error = "无法更改登录项，请先将应用移到应用程序目录" }
     login = SMAppService.mainApp.status == .enabled
   }
+  private var widgetGuide: some View {
+    let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Mori Calendar"
+    return VStack(alignment: .leading, spacing: 12) {
+      Label("添加桌面小组件", systemImage: "plus.rectangle").font(.headline)
+      Text("在桌面空白处点按右键，选择「编辑小组件」，搜索「\(appName)」，然后添加大号日历。")
+      Divider()
+      Label("支持的功能", systemImage: "checkmark.circle").font(.headline)
+      VStack(alignment: .leading, spacing: 6) {
+        Text("查看月历、农历、节日和二十四节气")
+        Text("用左右箭头切换月份，点选日期或返回今天")
+        Text("切换数字日历（123）和调休安排，与主程序双向同步")
+        Text("打开中国节假日速查表和设置，点击年月打开主日历")
+        Text("沿用主程序的主题颜色、每周起始日和节日显示偏好")
+      }
+      Divider()
+      Label("系统限制", systemImage: "info.circle").font(.headline)
+      VStack(alignment: .leading, spacing: 8) {
+        Label("小组件不支持滚轮切换月份，请使用顶部左右箭头。", systemImage: "computermouse")
+        Label("macOS 管理小组件的刷新时间，无法保证每分钟准时更新，因此小组件不显示实时时钟。", systemImage: "clock")
+      }.foregroundStyle(.secondary)
+    }.lineSpacing(2).padding(.horizontal, 28)
+  }
+
   var general: some View {
     VStack(spacing: 11) {
       Form {
@@ -105,11 +132,23 @@ struct SettingsView: View {
           Text("中").tag(CalendarSize.medium)
           Text("小").tag(CalendarSize.small)
         }.frame(width: 205)
+        Picker("日历时钟", selection: $clock24) {
+          Text("24 小时制").tag(true)
+          Text("12 小时制").tag(false)
+        }.pickerStyle(.radioGroup).horizontalRadioGroupLayout()
+        HStack(spacing: 16) {
+          Toggle("显示秒数", isOn: $clockSeconds)
+          Toggle("显示上午 / 下午", isOn: $clockPeriod).disabled(clock24)
+        }
         KeyboardShortcuts.Recorder("全局快捷键", name: .toggleCalendar)
       }
       Divider()
       VStack(alignment: .leading, spacing: 9) {
-        Toggle("滚动鼠标滚轮切换月份", isOn: $scrollMonths)
+        VStack(alignment: .leading, spacing: 3) {
+          Toggle("滚动鼠标滚轮切换月份", isOn: $scrollMonths)
+          Text("仅适用于主程序，Widget 不支持此功能。")
+            .font(.caption).foregroundStyle(.secondary).padding(.leading, 20)
+        }
         Toggle("反转滚动方向（仅本应用）", isOn: $reverseMonths).disabled(!scrollMonths).padding(.leading, 22)
         Toggle("点击日历外部时不收起", isOn: $keepVisible)
       }
@@ -146,6 +185,9 @@ struct SettingsView: View {
           automatic = true
           sunday = false
           calendarSize = .medium
+          clock24 = true
+          clockSeconds = false
+          clockPeriod = false
           numericCalendar = false
           showAdjustedHolidays = true
           scrollMonths = true

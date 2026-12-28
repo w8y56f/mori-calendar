@@ -220,13 +220,31 @@ struct TooltipPreferences: Equatable {
   }
 }
 
+private struct CalendarClock: View {
+  @AppStorage(CalendarClockFormat.hourKey) private var use24 = true
+  @AppStorage(CalendarClockFormat.secondsKey) private var seconds = false
+  @AppStorage(CalendarClockFormat.periodKey) private var showPeriod = false
+
+  var body: some View {
+    let format = CalendarClockFormat(use24: use24, seconds: seconds, showPeriod: showPeriod)
+    let interval: TimeInterval = seconds ? 1 : 60
+    let start = Date(timeIntervalSince1970: floor(Date.now.timeIntervalSince1970 / interval) * interval)
+    TimelineView(.periodic(from: start, by: interval)) { context in
+      Text(verbatim: format.text(at: context.date))
+        .font(.system(size: 27, weight: .light)).monospacedDigit()
+        .lineLimit(1).minimumScaleFactor(0.45)
+        .frame(width: 100, height: 33)
+    }.id(seconds)
+  }
+}
+
 struct Panel: View {
   @AppStorage(FestivalVisibility.key) private var visibility = FestivalVisibility()
   @ObservedObject var state: Selection
   @ObservedObject var updates: Updates
   @AppStorage("sunday") var sunday = false
-  @AppStorage("showAdjustedHolidays") private var showAdjustedHolidays = true
-  @AppStorage("numericCalendar") private var numericCalendar = false
+  @AppStorage(WidgetStore.showAdjustedHolidays, store: WidgetStore.defaults) private var showAdjustedHolidays = true
+  @AppStorage(WidgetStore.numericCalendar, store: WidgetStore.defaults) private var numericCalendar = false
   @State var hover: Day?
   let showAppMenu: () -> Void
   let toggleFloating: () -> Void
@@ -300,13 +318,7 @@ struct Panel: View {
           }
         }
       VStack(spacing: 0) {
-        TimelineView(.everyMinute) { ctx in
-          Text(
-            ctx.date,
-            format: Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(
-              Locale(identifier: "zh_CN"))
-          ).font(.system(size: 27, weight: .light)).monospacedDigit()
-        }
+        CalendarClock()
         Text(day.week).font(.system(size: 14, weight: .semibold)).padding(.vertical, 9)
         VStack(spacing: 0) {
           Text(verbatim: "\(day.y)年\(day.m)月")
@@ -605,28 +617,6 @@ private struct FloatingArrowHitArea: NSViewRepresentable {
   }
 }
 
-private struct AdjustmentIcon: Shape {
-  func path(in rect: CGRect) -> Path {
-    var path = Path()
-    path.addRoundedRect(in: CGRect(x: 2, y: 3, width: 16, height: 15), cornerSize: CGSize(width: 2, height: 2))
-    for x: CGFloat in [6, 14] {
-      path.move(to: CGPoint(x: x, y: 1.5))
-      path.addLine(to: CGPoint(x: x, y: 4.5))
-    }
-    path.move(to: CGPoint(x: 2, y: 6.5))
-    path.addLine(to: CGPoint(x: 18, y: 6.5))
-    for direction: CGFloat in [1, -1] {
-      let y = 12 - 2 * direction
-      let tip = 10 + 4.5 * direction
-      path.move(to: CGPoint(x: 20 - tip, y: y))
-      path.addLine(to: CGPoint(x: tip, y: y))
-      path.move(to: CGPoint(x: tip - 1.75 * direction, y: y - 1.75))
-      path.addLine(to: CGPoint(x: tip, y: y))
-      path.addLine(to: CGPoint(x: tip - 1.75 * direction, y: y + 1.75))
-    }
-    return path.applying(CGAffineTransform(scaleX: rect.width / 20, y: rect.height / 20))
-  }
-}
 
 private extension View {
   @MainActor func sidebarHint(_ control: DateTooltip.Control, _ text: String, _ state: Selection) -> some View {

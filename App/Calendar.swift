@@ -1,5 +1,26 @@
 import Foundation
 
+struct CalendarClockFormat {
+  static let hourKey = "calendarClock24Hour"
+  static let secondsKey = "calendarClockSeconds"
+  static let periodKey = "calendarClockAMPM"
+
+  let use24: Bool
+  let seconds: Bool
+  let showPeriod: Bool
+
+  func text(at date: Date, calendar: Calendar = .autoupdatingCurrent) -> String {
+    let parts = calendar.dateComponents([.hour, .minute, .second], from: date)
+    let hour = parts.hour!
+    let displayHour = use24 ? hour : (hour + 11) % 12 + 1
+    let prefix = !use24 && showPeriod
+      ? (hour < 12 ? "上午 " : "下午 ") + String(displayHour)
+      : String(format: "%02d", displayHour)
+    return prefix + String(format: ":%02d", parts.minute!)
+      + (seconds ? String(format: ":%02d", parts.second!) : "")
+  }
+}
+
 struct Day: Hashable {
   static let solar = calendar(.gregorian), lunar = calendar(.chinese)
   static func calendar(_ id: Calendar.Identifier) -> Calendar {
@@ -89,11 +110,11 @@ struct Day: Hashable {
 }
 
 struct Schedule {
-  struct Entry: Decodable {
+  struct Entry: Codable {
     let name, start, end: String
     let workdays: [String]
   }
-  struct File: Decodable {
+  struct File: Codable {
     let version: Int
     let updatedAt: String
     let years: [String: [Entry]]
