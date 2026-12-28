@@ -33,14 +33,14 @@ struct SettingsView: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 6) {
-        ForEach(0..<4) { i in
+        ForEach(0..<5) { i in
           Button {
             tab = i
           } label: {
             VStack(spacing: 4) {
-              Image(systemName: ["gearshape", "paintpalette", "menubar.rectangle", "info.circle"][i]).font(
+              Image(systemName: ["gearshape", "paintpalette", "menubar.rectangle", "calendar.badge.checkmark", "info.circle"][i]).font(
                 .system(size: 21))
-              Text(["通用", "样式", "状态栏", "关于"][i]).font(.system(size: 12))
+              Text(["通用", "样式", "状态栏", "节日显示", "关于"][i]).font(.system(size: 12))
             }
             .frame(width: 68, height: 54)
             .foregroundStyle(tab == i ? Color.blue : Color.secondary)
@@ -66,10 +66,11 @@ struct SettingsView: View {
         case 0: general
         case 1: AppearanceSettings()
         case 2: bar
+        case 3: FestivalSettings()
         default: about
         }
       }.frame(maxWidth: .infinity, maxHeight: .infinity)
-    }.frame(width: 520, height: tab == 0 ? 665 : 420).background(Color(white: 0.96))
+    }.frame(width: tab == 3 ? 580 : 520, height: tab == 0 || tab == 3 ? 665 : 420).background(Color(white: 0.96))
       .preferredColorScheme(.light)
   }
   func setLogin(_ value: Bool) {
@@ -273,11 +274,10 @@ struct SettingsView: View {
           updates.checkApp()
         }
         Button("检查节假日数据更新") {
-          updates.release = ""
           updates.refresh(manual: true)
         }.disabled(updates.busy)
       }
-      Text(updates.release.isEmpty ? updates.message : updates.release).font(.callout)
+      Text(updates.message).font(.callout)
         .foregroundStyle(.secondary)
     }.padding()
   }
@@ -326,6 +326,236 @@ private struct DelayField: View {
       Stepper(title, onIncrement: { adjust(by: 50) }, onDecrement: { adjust(by: -50) })
         .labelsHidden()
       Text("毫秒")
+    }
+  }
+}
+
+private struct FestivalSettings: View {
+  private typealias Category = HolidayGuide.Category
+  @State private var category = Category.solar
+  @State private var filters: [Category: FestivalFilter] = [:]
+  @State private var query = ""
+  @State private var searchScope = FestivalFilter.SearchScope.all
+  @State private var restoringDefaults = false
+  @AppStorage(FestivalVisibility.key) private var visibility = FestivalVisibility()
+
+  private var searching: Bool { !FestivalFilter.normalized(query).isEmpty }
+  private var filter: Binding<FestivalFilter> {
+    let key = category
+    return Binding(get: { filters[key] ?? FestivalFilter() }, set: { filters[key] = $0 })
+  }
+
+  private var searchBar: some View {
+    HStack(spacing: 6) {
+      Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+      TextField("搜索全部节日和节气…", text: $query)
+        .textFieldStyle(.plain)
+        .onExitCommand { query = "" }
+      if !query.isEmpty {
+        Button { query = "" } label: {
+          Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+        }.buttonStyle(.plain).accessibilityLabel("清空搜索")
+      }
+    }
+    .padding(.horizontal, 9).frame(height: 29)
+    .background(.white, in: RoundedRectangle(cornerRadius: 7))
+    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(.black.opacity(0.14)))
+  }
+
+  private var categoryPicker: some View {
+    Picker("节日分类", selection: $category) {
+      ForEach(Category.allCases, id: \.self) { item in
+        Text("\(item.rawValue) \(visibility.count(in: item.entries))/\(item.entries.count)").tag(item)
+      }
+    }.pickerStyle(.segmented).labelsHidden()
+  }
+
+  private func columns(_ entry: HolidayGuide.Entry? = nil) -> some View {
+    HStack(spacing: 6) {
+      Group {
+        if let entry { Text(entry.row.name) }
+        else if searching { Text("名称") }
+        else { FestivalColumn(title: "名称", criterion: .text(filter.name)) }
+      }.frame(width: searching ? 99 : 118, alignment: .leading)
+      if searching {
+        Text(entry?.category.rawValue ?? "所属分类").frame(width: 74, alignment: .leading)
+      }
+      Group {
+        if let entry { Text(entry.row.date) }
+        else if searching { Text("日期/季节") }
+        else { FestivalColumn(title: category.dateTitle, criterion: .text(filter.date)) }
+      }.frame(width: searching ? 135 : 158, alignment: .leading)
+      Group {
+        if let entry { Text(entry.row.kind ?? "") }
+        else if searching { Text("日期类型") }
+        else { FestivalColumn(title: "日期类型", criterion: .choices(FestivalFilter.kinds, filter.kinds)) }
+      }.frame(width: searching ? 62 : 86, alignment: .leading)
+      Group {
+        if let entry {
+          Text(entry.defaultVisible ? "是" : "否").foregroundStyle(.secondary)
+        } else {
+          if searching {
+            Text("默认值")
+          } else {
+            FestivalColumn(title: "默认值", criterion: .choices(FestivalFilter.defaults, filter.defaults))
+          }
+        }
+      }.frame(width: 62)
+      Group {
+        if let entry {
+          Toggle(entry.row.name, isOn: Binding(
+            get: { visibility.shows(entry) },
+            set: { visibility.set([entry], shown: $0) }
+          )).toggleStyle(.checkbox).labelsHidden()
+        } else if searching {
+          Text("显示")
+        } else {
+          FestivalColumn(title: "显示", criterion: .choices(FestivalFilter.states, filter.states))
+        }
+      }.frame(width: 54)
+    }
+    .lineLimit(1).minimumScaleFactor(0.9)
+    .padding(.leading, 12)
+    .frame(maxWidth: .infinity, minHeight: 31, alignment: .leading)
+  }
+
+  var body: some View {
+    let current = filter.wrappedValue
+    let entries = searching ? FestivalFilter.search(query, scope: searchScope, visibility: visibility) : current.matches(in: category, visibility: visibility)
+    let selected = visibility.count(in: entries)
+    let all = HolidayGuide.allEntries
+    VStack(spacing: 12) {
+      HStack {
+        searchBar
+        Picker("搜索范围", selection: $searchScope) {
+          ForEach(FestivalFilter.SearchScope.allCases, id: \.self) { scope in
+            Text(scope.rawValue).tag(scope)
+          }
+        }.labelsHidden().frame(width: 110)
+      }
+      if searching {
+        Text("搜索结果 · \(entries.count) 项").fontWeight(.medium)
+          .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+      } else {
+        categoryPicker
+      }
+      VStack(spacing: 0) {
+        columns().fontWeight(.semibold).background(Color.accentColor.opacity(0.09))
+        Divider()
+        ScrollView {
+          VStack(spacing: 0) {
+            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+              columns(entry).background(index.isMultiple(of: 2) ? Color.white : Color(white: 0.97))
+            }
+          }
+        }
+        .id(searching ? query : category.rawValue)
+        .overlay {
+          if entries.isEmpty { Text("没有符合条件的项目").foregroundStyle(.secondary) }
+        }
+      }
+      .background(.white)
+      .clipShape(RoundedRectangle(cornerRadius: 8))
+      .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.black.opacity(0.12)))
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) {
+          Text("合计已显示 \(visibility.count(in: all))/\(all.count)")
+          Text(searching
+            ? "搜索所有分类匹配 \(entries.count)/\(all.count)"
+            : "当前分类匹配 \(entries.count)/\(category.entries.count)")
+            .foregroundStyle(.secondary)
+        }.font(.callout).monospacedDigit()
+        HStack(spacing: 8) {
+          Spacer()
+          if !searching && current != FestivalFilter() {
+            Button("清除筛选") { filters[category] = nil }
+          }
+          Button("恢复默认勾选") { restoringDefaults = true }
+            .popover(isPresented: $restoringDefaults, arrowEdge: .top) {
+              VStack(alignment: .leading, spacing: 10) {
+                Button("恢复「\(category.rawValue)」的默认勾选") {
+                  visibility.restoreDefaults(for: category.entries)
+                  restoringDefaults = false
+                }
+                Button("恢复所有分类的默认勾选") {
+                  visibility.restoreDefaults(for: all)
+                  restoringDefaults = false
+                }
+                Button("取消", role: .cancel) { restoringDefaults = false }
+              }.padding(14)
+            }
+          Button("全选") { visibility.set(entries, shown: true) }.disabled(selected == entries.count)
+          Button("全不选") { visibility.set(entries, shown: false) }.disabled(selected == 0)
+        }
+      }
+    }.padding(20)
+    .onKeyPress(.escape) {
+      guard !query.isEmpty else { return .ignored }
+      query = ""
+      return .handled
+    }
+  }
+}
+
+private struct FestivalColumn: View {
+  enum Criterion {
+    case text(Binding<String>)
+    case choices([String], Binding<Set<String>>)
+  }
+
+  let title: String
+  let criterion: Criterion
+  @State private var presented = false
+
+  private var active: Bool {
+    switch criterion {
+    case .text(let text): !FestivalFilter.normalized(text.wrappedValue).isEmpty
+    case .choices(let options, let selected): selected.wrappedValue != Set(options)
+    }
+  }
+
+  var body: some View {
+    Button { presented.toggle() } label: {
+      HStack(spacing: 3) {
+        Text(title)
+        Image(systemName: active ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+          .foregroundStyle(active ? Color.blue : Color.secondary)
+      }
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel("筛选" + title)
+    .popover(isPresented: $presented, arrowEdge: .bottom) {
+      VStack(alignment: .leading, spacing: 9) {
+        Text("筛选" + title).fontWeight(.semibold)
+        switch criterion {
+        case .text(let text):
+          TextField("输入关键词…", text: text)
+            .textFieldStyle(.roundedBorder).onSubmit { presented = false }
+        case .choices(let options, let selected):
+          Toggle("全部", isOn: Binding(
+            get: { selected.wrappedValue == Set(options) },
+            set: { selected.wrappedValue = $0 ? Set(options) : [] }
+          ))
+          Divider()
+          ForEach(options, id: \.self) { option in
+            Toggle(option, isOn: Binding(
+              get: { selected.wrappedValue.contains(option) },
+              set: { enabled in
+                if enabled { selected.wrappedValue.insert(option) }
+                else { selected.wrappedValue.remove(option) }
+              }
+            ))
+          }
+        }
+        Divider()
+        Button("清除此列筛选") {
+          switch criterion {
+          case .text(let text): text.wrappedValue = ""
+          case .choices(let options, let selected): selected.wrappedValue = Set(options)
+          }
+          presented = false
+        }.disabled(!active)
+      }.toggleStyle(.checkbox).fontWeight(.regular).frame(width: 165).padding(14)
     }
   }
 }

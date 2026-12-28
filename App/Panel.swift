@@ -221,6 +221,7 @@ struct TooltipPreferences: Equatable {
 }
 
 struct Panel: View {
+  @AppStorage(FestivalVisibility.key) private var visibility = FestivalVisibility()
   @ObservedObject var state: Selection
   @ObservedObject var updates: Updates
   @AppStorage("sunday") var sunday = false
@@ -316,8 +317,16 @@ struct Panel: View {
         .foregroundStyle(.white)
         .frame(width: 84, height: 76)
         .background(todayYellow)
-        Spacer()
-        let info = day.info(terms: state.terms)
+        let info = day.info(terms: state.terms, visibility: visibility)
+        Spacer().overlay {
+          VStack(spacing: 3) {
+            ForEach(info.names, id: \.self) { name in
+              Text(name).lineLimit(1).minimumScaleFactor(0.75)
+            }
+          }
+          .frame(width: 100)
+          .allowsHitTesting(false)
+        }
         Text(info.year)
         Text(info.full).padding(.top, 7)
         Spacer().overlay {
@@ -484,7 +493,7 @@ struct Panel: View {
     }
   }
   func cell(_ item: Day) -> some View {
-    let info = item.info(terms: state.terms)
+    let info = item.info(terms: state.terms, visibility: visibility)
     let details = ([item.key, info.full] + info.names).joined(separator: " · ")
     let badge = showAdjustedHolidays
       ? updates.schedule.badges[item]
@@ -650,12 +659,12 @@ private struct HolidayGuideView: View {
   let theme: Color
   @State private var tab = Tab.statutory
 
-  private var rows: [(String, String)] {
+  private var rows: [HolidayGuide.Row] {
     switch tab {
-    case .statutory: HolidayGuide.statutory.map { ($0.0, "\($0.1) 天") }
+    case .statutory: HolidayGuide.statutory.map { ($0.0, "\($0.1) 天", nil) }
     case .solar: HolidayGuide.solarRows
     case .lunar: HolidayGuide.lunarRows
-    case .terms: HolidayGuide.termRows
+    case .terms: HolidayGuide.termRows.map { ($0.0, $0.1, nil) }
     }
   }
 
@@ -668,37 +677,28 @@ private struct HolidayGuideView: View {
     }
   }
 
-  private func badge(_ count: Int) -> some View {
-    Text("本日历已收录 \(count) 项")
-      .font(.system(size: 11, weight: .medium))
-      .foregroundStyle(theme.mix(with: .black, by: 0.55))
-      .padding(.horizontal, 7).padding(.vertical, 2)
-      .background(theme.opacity(0.1), in: Capsule())
-      .fixedSize()
-  }
-
-  private func row(_ name: String, _ value: String, count: Int? = nil) -> some View {
+  private func row(_ name: String, _ value: String, kind: String? = nil) -> some View {
     HStack(spacing: 8) {
-      if tab == .terms {
+      if let kind {
+        Text(name).frame(width: 110, alignment: .leading)
+        Text(value).monospacedDigit().frame(width: 145, alignment: .leading)
+        Text(kind).frame(width: 58, alignment: .leading)
+      } else if tab == .terms {
         Text(name).frame(width: 48, alignment: .leading)
-        Text(value).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-        if let count { badge(count) }
+        Text(value).frame(maxWidth: .infinity, alignment: .leading)
       } else {
         Text(name)
         Spacer()
-        if let count { badge(count) }
         Text(value).monospacedDigit()
       }
-    }.padding(.horizontal, 18).frame(height: 30)
+    }
+    .lineLimit(1).minimumScaleFactor(0.9)
+    .padding(.horizontal, 18).frame(maxWidth: .infinity, alignment: .leading).frame(height: 30)
   }
 
   var body: some View {
     let items = rows
-    let count: Int? = switch tab {
-    case .statutory: nil
-    case .solar, .lunar: items.count
-    case .terms: HolidayGuide.termCount
-    }
+    let typeHeader = tab == .solar || tab == .lunar ? "日期类型" : nil
     VStack(spacing: 0) {
       HStack(spacing: 0) {
         ForEach(Tab.allCases, id: \.self) { item in
@@ -714,12 +714,13 @@ private struct HolidayGuideView: View {
           }.buttonStyle(.plain).accessibilityAddTraits(tab == item ? .isSelected : [])
         }
       }.background(Color(white: 0.93))
-      row(tab == .terms ? "季节" : "节日", valueHeader, count: count)
+      row(tab == .terms ? "季节" : "节日", valueHeader, kind: typeHeader)
         .fontWeight(.semibold).background(theme.opacity(0.12))
       ScrollView {
         VStack(spacing: 0) {
           ForEach(items.indices, id: \.self) { index in
-            row(items[index].0, items[index].1)
+            let item = items[index]
+            row(item.name, item.date, kind: item.kind)
               .background(index.isMultiple(of: 2) ? Color.white : Color(white: 0.97))
           }
           if tab == .statutory {

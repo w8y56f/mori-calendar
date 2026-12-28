@@ -30,8 +30,8 @@ targets:
       DEVELOPMENT_TEAM: KNS7MMQF3V
       CODE_SIGN_IDENTITY: Apple Development
       SWIFT_VERSION: '5.0'
-      MARKETING_VERSION: 1.2.0
-      CURRENT_PROJECT_VERSION: 6
+      MARKETING_VERSION: 1.5.0
+      CURRENT_PROJECT_VERSION: 7
     info:
       path: App/Info.plist
       properties:

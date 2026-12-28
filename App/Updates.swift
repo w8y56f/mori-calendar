@@ -45,7 +45,6 @@ enum GitHub {
 @MainActor final class Updates: ObservableObject {
   @Published var schedule: Schedule
   @Published var message = ""
-  @Published var release = ""
   @Published var busy = false
   @Published var last = UserDefaults.standard.object(forKey: "last") as? Date
   let cache = URL.applicationSupportDirectory.appending(path: "MoriCalendar/holidays.json")
@@ -89,34 +88,11 @@ enum GitHub {
     }
   }
   func checkApp() {
-    if GitHub.isPublic {
-      if sparkle == nil {
-        sparkle = SPUStandardUpdaterController(
-          startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-      }
-      sparkle?.checkForUpdates(nil)
-      return
+    if sparkle == nil {
+      sparkle = SPUStandardUpdaterController(
+        startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     }
-    release = "正在检查…"
-    Task {
-      do {
-        struct Release: Decodable { let tag_name: String }
-        let items = try JSONDecoder().decode(
-          [Release].self, from: try await GitHub.fetch("releases?per_page=1"))
-        guard let tag = items.first?.tag_name else {
-          release = "暂无已发布版本"
-          return
-        }
-        if String(tag.drop(while: { $0 == "v" })).compare(version, options: .numeric)
-          == .orderedDescending
-        {
-          release = "发现新版 " + tag
-          NSWorkspace.shared.open(GitHub.web.appending(path: "releases"))
-        } else {
-          release = "已是最新版本"
-        }
-      } catch { release = "请检查网络及 gh 登录状态" }
-    }
+    sparkle?.checkForUpdates(nil)
   }
 }
 let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as! String
