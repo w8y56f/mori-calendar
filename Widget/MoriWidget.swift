@@ -2,6 +2,15 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
+struct KeepWidgetOpen: AppIntent {
+  static let title: LocalizedStringResource = "保持日历展开"
+  static let isDiscoverable = false
+
+  func perform() async throws -> some IntentResult {
+    .result()
+  }
+}
+
 struct SelectDay: AppIntent {
   static let title: LocalizedStringResource = "选择日期"
   static let isDiscoverable = false
@@ -165,6 +174,11 @@ struct MonthView: View {
           }
         }.frame(width: width * 7 + 6).padding(.bottom, 4)
         sidebar.frame(width: side, height: box.size.height).background(full ? theme : .clear)
+      }.background {
+        // Handle otherwise unclaimed taps without launching the containing app.
+        Button(intent: KeepWidgetOpen()) {
+          Color.clear.contentShape(Rectangle())
+        }.accessibilityHidden(true)
       }
     }.buttonStyle(.plain)
   }
@@ -241,9 +255,9 @@ struct MonthView: View {
             .frame(width: 19, height: 19).frame(width: 28, height: 26)
             .background(activeBackground(entry.options.adjusted))
         }.accessibilityLabel(entry.options.adjusted ? "关闭调休安排" : "开启调休安排")
-        Link(destination: WidgetStore.link("holidays", day: day)) {
-          Image(systemName: "calendar.badge.clock").frame(width: 28, height: 26)
-        }.accessibilityLabel("查看中国假期")
+        Link(destination: WidgetStore.link("calendar", day: day)) {
+          Image(systemName: "menubar.rectangle").frame(width: 28, height: 26)
+        }.accessibilityLabel("打开日历")
       }.font(.system(size: 16))
       HStack(spacing: 4) {
         Button(intent: ToggleDisplay(numeric: true)) {

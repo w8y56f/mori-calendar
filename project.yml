@@ -9,8 +9,8 @@ packages:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.1
 settings:
-  MARKETING_VERSION: 1.7.0
-  CURRENT_PROJECT_VERSION: 8
+  MARKETING_VERSION: 1.7.1
+  CURRENT_PROJECT_VERSION: 9
 targets:
   MoriCalendar:
     type: application

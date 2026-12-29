@@ -260,9 +260,6 @@ struct Panel: View {
   let todayYellow = Color(red: 1, green: 0.73, blue: 0)
   let red = Color(red: 0.95, green: 0.18, blue: 0.18)
   var day: Day { state.day }
-  private var isCurrentMonth: Bool {
-    day.y == state.today.y && day.m == state.today.m
-  }
   var body: some View {
     HStack(spacing: 0) {
       VStack(spacing: 0) {
@@ -290,7 +287,7 @@ struct Panel: View {
           } label: {
             Text("返回今天").foregroundStyle(.black.opacity(0.75)).frame(width: 74, height: 26)
               .background(
-                isCurrentMonth ? Color.white : todayYellow, in: RoundedRectangle(cornerRadius: 4)
+                day == state.today ? Color.white : todayYellow, in: RoundedRectangle(cornerRadius: 4)
               )
               .contentShape(Rectangle())
           }
