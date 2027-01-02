@@ -2,6 +2,8 @@
 
 macOS 15+ 中文菜单栏日历。打开 DMG 后拖入「应用程序」，启动后点菜单栏日历图标。空格回到今天，⌘, 打开设置，⌘W 关闭窗口。默认周一开头，全局快捷键默认未绑定。在「通用」中点击「设置快捷键」并按下组合键，点清除按钮即可取消绑定。登录启动由系统登录项管理。
 
+[Windows 版 Mori Calendar](https://github.com/w8y56f/mori-calendar-win)
+
 ## 构建与维护
 
 使用 Xcode 26 打开 MoriCalendar.xcodeproj，选择 MoriCalendar 方案。本机使用 Apple Development 手动签名。修改 project.yml 后用 XcodeGen 重新生成工程。运行 bash Scripts/package.sh 可测试、构建、校验并生成 build 下的 DMG 和 Sparkle 清单。打包依赖本机钥匙串中的 mori-calendar 签名密钥。仅供个人使用，未公证。发布流程见 .agents/skills。
