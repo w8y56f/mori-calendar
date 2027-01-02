@@ -482,6 +482,8 @@ struct Panel: View {
     }
 
   }
+  @State private var hoveredArrow: Int?
+
   func arrow(_ n: Int) -> some View {
     let target = day.add(n, .month)
     let turnPage = {
@@ -492,12 +494,20 @@ struct Panel: View {
         .system(size: 14, weight: .medium)
       ).frame(width: 56, height: 48).contentShape(Rectangle())
     }
+    .iconHoverBackground(hoveredArrow == n && target.allowed && !state.choosingYear)
     .disabled(!target.allowed)
     .accessibilityLabel(n < 0 ? "上个月" : "下个月")
     .overlay {
       if state.floating {
         FloatingArrowHitArea(onClick: turnPage)
           .accessibilityHidden(true)
+      }
+    }
+    .onHover { inside in
+      if inside {
+        hoveredArrow = n
+      } else if hoveredArrow == n {
+        hoveredArrow = nil
       }
     }
   }
@@ -616,15 +626,20 @@ private struct FloatingArrowHitArea: NSViewRepresentable {
 
 
 private extension View {
+  func iconHoverBackground(_ highlighted: Bool) -> some View {
+    background {
+      RoundedRectangle(cornerRadius: 6)
+        .fill(Color.black.opacity(highlighted ? 0.12 : 0))
+        .frame(width: 30, height: 30)
+        .animation(.easeInOut(duration: 0.1), value: highlighted)
+        .allowsHitTesting(false)
+    }
+  }
+
   @MainActor func sidebarHint(_ control: DateTooltip.Control, _ text: String, _ state: Selection) -> some View {
     let highlighted = state.hoveredControl == control
     return contentShape(Rectangle())
-      .background {
-        RoundedRectangle(cornerRadius: 6)
-          .fill(Color.black.opacity(highlighted ? 0.12 : 0))
-          .animation(.easeInOut(duration: 0.1), value: highlighted)
-          .allowsHitTesting(false)
-      }
+      .iconHoverBackground(highlighted)
       .onHover { inside in
         let active = inside && !state.choosingYear
         if active {
